@@ -101,15 +101,48 @@ do
   })
 
 
+  -- KEYMAPS
+  -- See `:help vim.keymap.set()`
+
   -- Clear highlights on search when pressing <Esc> in normal mode
-  --  See `:help hlsearch`
+  -- See `:help hlsearch`
   vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
   -- Complete previous line
   vim.keymap.set('i', '<C-l>', '<C-x><C-l>')
 
+  -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
+  -- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
+  -- is not what someone will guess without a bit more experience.
+  --
+  -- NOTE: This won't work in all terminal emulators/tmux/etc. Try your own mapping
+  -- or just use <C-\><C-n> to exit terminal mode
+  vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
+
+  -- Move to a window and maximize the area
+  vim.keymap.set('n', '<C-h>', '<C-w>h126<C-w><Bar>', { desc = 'Move focus to the left window and maximize' })
+  vim.keymap.set('n', '<C-l>', '<C-w>l126<C-w><Bar>', { desc = 'Move focus to the right window and maximize' })
+  vim.keymap.set('n', '<C-j>', '<C-w>j<C-w>_', { desc = 'Move focus to the lower window and maximize' })
+  vim.keymap.set('n', '<C-k>', '<C-w>k<C-w>_', { desc = 'Move focus to the upper window and maximize' })
+
+  -- Highlight the word under the cursor without jumping (thanks ChatGTP).
+  vim.keymap.set('n', '<Leader>*', ":let @/ = '\\<<C-r><C-w>\\>'<CR>:set hls<CR>", { desc = 'Highlight word under cursor' })
+
+  -- Strip all trailing whitespace in the current file
+  vim.keymap.set('n', '<leader>W', ":%s/\\s\\+$//<cr>:let @/=''<CR>", { desc = 'Strip trailing whitespace' })
+
+  -- Open files in the same directory as the current directory
+  vim.cmd([[
+  cnoremap %% <C-R>=expand('%:h').'/'<cr>
+  map <leader>e :edit %%
+  ]])
+
+  -- Cycle buffers
+  vim.keymap.set('n', '<C-n>', ':bnext<CR>', { desc = 'Cycle buffers' })
+  vim.keymap.set('n', '<C-p>', ':bprev<CR>', { desc = 'Cycle buffers' })
+
   -- Diagnostic Config & Keymaps
-  --  See `:help vim.diagnostic.Opts`
+  -- See `:help vim.diagnostic.Opts`
   vim.diagnostic.config {
     update_in_insert = false,
     severity_sort = true,
@@ -133,69 +166,6 @@ do
   }
 
   vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
-
-  -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
-  -- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
-  -- is not what someone will guess without a bit more experience.
-  --
-  -- NOTE: This won't work in all terminal emulators/tmux/etc. Try your own mapping
-  -- or just use <C-\><C-n> to exit terminal mode
-  vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
-
-  -- TIP: Disable arrow keys in normal mode
-  -- vim.keymap.set('n', '<left>', '<cmd>echo "Use h to move!!"<CR>')
-  -- vim.keymap.set('n', '<right>', '<cmd>echo "Use l to move!!"<CR>')
-  -- vim.keymap.set('n', '<up>', '<cmd>echo "Use k to move!!"<CR>')
-  -- vim.keymap.set('n', '<down>', '<cmd>echo "Use j to move!!"<CR>')
-
-  -- Keybinds to make split navigation easier.
-  --  Use CTRL+<hjkl> to switch between windows
-  --
-  --  See `:help wincmd` for a list of all window commands
-  -- vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
-  -- vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
-  -- vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
-  -- vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
-
-  -- [[ Move to a window and maximize the area ]]
-  vim.keymap.set('n', '<C-h>', '<C-w>h126<C-w><Bar>', { desc = 'Move focus to the left window and maximize' })
-  vim.keymap.set('n', '<C-l>', '<C-w>l126<C-w><Bar>', { desc = 'Move focus to the right window and maximize' })
-  vim.keymap.set('n', '<C-j>', '<C-w>j<C-w>_', { desc = 'Move focus to the lower window and maximize' })
-  vim.keymap.set('n', '<C-k>', '<C-w>k<C-w>_', { desc = 'Move focus to the upper window and maximize' })
-
-  -- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
-  -- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
-  -- vim.keymap.set("n", "<C-S-l>", "<C-w>L", { desc = "Move window to the right" })
-  -- vim.keymap.set("n", "<C-S-j>", "<C-w>J", { desc = "Move window to the lower" })
-  -- vim.keymap.set("n", "<C-S-k>", "<C-w>K", { desc = "Move window to the upper" })
-
-  -- Highlight the word under the cursor without jumping (thanks ChatGTP).
-  vim.keymap.set('n', '<Leader>*', ":let @/ = '\\<<C-r><C-w>\\>'<CR>:set hls<CR>", { desc = 'Highlight word under cursor' })
-
-  -- Strip all trailing whitespace in the current file
-  vim.keymap.set('n', '<leader>W', ":%s/\\s\\+$//<cr>:let @/=''<CR>", { desc = 'Strip trailing whitespace' })
-
-  -- Open files in the same directory as the current directory
-  vim.cmd([[
-  cnoremap %% <C-R>=expand('%:h').'/'<cr>
-  map <leader>e :edit %%
-  ]])
-
-  -- Cycle buffers
-  vim.keymap.set('n', '<C-n>', ':bnext<CR>', { desc = 'Cycle buffers' })
-  vim.keymap.set('n', '<C-p>', ':bprev<CR>', { desc = 'Cycle buffers' })
-
-  -- [[ Basic Autocommands ]]
-  --  See `:help lua-guide-autocommands`
-
-  -- Highlight when yanking (copying) text
-  --  Try it with `yap` in normal mode
-  --  See `:help vim.hl.on_yank()`
-  vim.api.nvim_create_autocmd('TextYankPost', {
-    desc = 'Highlight when yanking (copying) text',
-    group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
-    callback = function() vim.hl.on_yank() end,
-  })
 end
 
 -- ============================================================

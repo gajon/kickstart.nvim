@@ -173,7 +173,6 @@ end
 -- vim.pack intro, build hooks
 -- ============================================================
 do
-  -- [[ Intro to `vim.pack` ]]
   -- `vim.pack` is a new plugin manager built into Neovim,
   --  which provides a Lua interface for installing and managing plugins.
   --
@@ -186,10 +185,6 @@ do
   --
   --  To update plugins, run
   --    :lua vim.pack.update()
-  --
-  --
-  --  Throughout the rest of the config there will be examples
-  --  of how to install and configure plugins using `vim.pack`.
   --
   --  In this section we set up some autocommands to run build
   --  steps for certain plugins after they are installed or updated.
@@ -258,8 +253,8 @@ do
   --
   -- We first install it from https://github.com/NMAC427/guess-indent.nvim
   -- and then call its `setup()` function to start it with default settings.
-  vim.pack.add { gh 'NMAC427/guess-indent.nvim' }
-  require('guess-indent').setup {}
+  -- vim.pack.add { gh 'NMAC427/guess-indent.nvim' }
+  -- require('guess-indent').setup {}
 
   -- Because lua is a real programming language, you can also have some logic to your installation -
   -- like only installing a plugin if a condition is met.
@@ -268,141 +263,21 @@ do
   -- since otherwise the icons won't display properly.
   if vim.g.have_nerd_font then vim.pack.add { gh 'nvim-tree/nvim-web-devicons' } end
 
-  -- Here is a more advanced configuration example that passes options to `gitsigns.nvim`
+  -- Usual plugins found in lua/custom/plugins
   --
-  -- See `:help gitsigns` to understand what each configuration key does.
-  -- Adds git related signs to the gutter, as well as utilities for managing changes
-  vim.pack.add { gh 'lewis6991/gitsigns.nvim' }
-  require('gitsigns').setup {
-    current_line_blame = true,
-    signs = {
-      add = { text = '+' }, ---@diagnostic disable-line: missing-fields
-      change = { text = '~' }, ---@diagnostic disable-line: missing-fields
-      delete = { text = '_' }, ---@diagnostic disable-line: missing-fields
-      topdelete = { text = '‾' }, ---@diagnostic disable-line: missing-fields
-      changedelete = { text = '~' }, ---@diagnostic disable-line: missing-fields
-    },
-  }
+  --   • fugitive — A Git wrapper so awesome, it should be illegal
+  --   • gitsigns — Adds git related signs to the gutter
+  --   • todo-comments — Highlight todo, notes, etc in comments
+  --   • vim-slime — Give you some slime
+  --   • which-key — Show you pending keybinds
 
-  -- Useful plugin to show you pending keybinds.
-  vim.pack.add { gh 'folke/which-key.nvim' }
-  require('which-key').setup {
-    -- Delay between pressing a key and opening which-key (milliseconds)
-    delay = 350,
-    icons = { mappings = vim.g.have_nerd_font },
-    -- Document existing key chains
-    spec = {
-      { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
-      { '<leader>t', group = '[T]oggle' },
-      { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
-      { 'gr', group = 'LSP Actions', mode = { 'n' } },
-    },
-  }
-
-  -- [[ Colorscheme ]]
-  -- See lua/custom/plugins/colorschemes.lua
-
-  -- Highlight todo, notes, etc in comments
-  vim.pack.add { gh 'folke/todo-comments.nvim' }
-  require('todo-comments').setup { signs = false }
-
-  -- [[ mini.nvim ]]
-  --  A collection of various small independent plugins/modules
-  vim.pack.add { gh 'nvim-mini/mini.nvim' }
-
-  -- Better Around/Inside textobjects
+  -- There's also lua/custom/plugins/mini.lua, which contains mini.nvim,
+  -- a collection of various small independent plugins/modules.
   --
-  -- Examples:
-  --  - va)  - [V]isually select [A]round [)]paren
-  --  - yiiq - [Y]ank [I]nside [I]+1 [Q]uote
-  --  - ci'  - [C]hange [I]nside [']quote
-  require('mini.ai').setup {
-    -- NOTE: Avoid conflicts with the built-in incremental selection mappings on Neovim>=0.12 (see `:help treesitter-incremental-selection`)
-    mappings = {
-      around_next = 'aa',
-      inside_next = 'ii',
-    },
-    n_lines = 500,
-  }
+  --  • mini.ai — Better Around/Inside textobjects
+  --  • mini.surround — Add/delete/replace surroundings (brackets, quotes, etc.)
+  --  • mini.statusline — Simple and easy statusline.
 
-  -- Add/delete/replace surroundings (brackets, quotes, etc.)
-  --
-  -- - saiw) - [S]urround [A]dd [I]nner [W]ord [)]Paren
-  -- - sd'   - [S]urround [D]elete [']quotes
-  -- - sr)'  - [S]urround [R]eplace [)] [']
-  require('mini.surround').setup()
-
-  -- Autohighlight word under cursor
-  _G.cursorword_blocklist = function()
-    local curword = vim.fn.expand('<cword>')
-    local filetype = vim.bo.filetype
-
-    -- Add any disabling global or filetype-specific logic here
-    local blocklist = {}
-    if filetype == 'lua' then
-      blocklist = { 'local', 'require' }
-    elseif filetype == 'javascript' then
-      blocklist = { 'import' }
-    elseif filetype == 'ruby' then
-      blocklist = { 'if', 'elsif', 'else', 'do', 'end', 'class', 'def', 'module', 'belongs_to', 'has_many', 'scope' }
-    end
-
-    vim.b.minicursorword_disable = vim.tbl_contains(blocklist, curword)
-  end
-
-  -- Make sure to add this autocommand *before* calling module's `setup()`.
-  vim.cmd('au CursorMoved * lua _G.cursorword_blocklist()')
-
-  require('mini.cursorword').setup({})
-
-
-  -- Simple and easy statusline.
-  --  You could remove this setup call if you don't like it,
-  --  and try some other statusline plugin
-  local statusline = require 'mini.statusline'
-  -- Set `use_icons` to true if you have a Nerd Font
-  statusline.setup {
-    -- Content of statusline as functions which return statusline string. See
-    -- `:h statusline` and code of default contents (used instead of `nil`).
-    content = {
-      -- Content for active window
-      active = function()
-        local mode, mode_hl = MiniStatusline.section_mode({ trunc_width = 120 })
-        -- local git           = MiniStatusline.section_git({ trunc_width = 40 })
-        local diff          = MiniStatusline.section_diff({ trunc_width = 75 })
-        local diagnostics   = MiniStatusline.section_diagnostics({ trunc_width = 75 })
-        local lsp           = MiniStatusline.section_lsp({ trunc_width = 75 })
-        local filename      = MiniStatusline.section_filename({ trunc_width = 140 })
-        local fileinfo      = MiniStatusline.section_fileinfo({ trunc_width = 120 })
-        local location      = MiniStatusline.section_location({ trunc_width = 75 })
-        local search        = MiniStatusline.section_searchcount({ trunc_width = 75 })
-
-        return MiniStatusline.combine_groups({
-          { hl = mode_hl,                  strings = { mode } },
-          { hl = 'MiniStatuslineDevinfo',  strings = { diff, diagnostics, lsp } },
-          '%<', -- Mark general truncate point
-          { hl = 'MiniStatuslineFilename', strings = { filename } },
-          '%=', -- End left alignment
-          { hl = 'MiniStatuslineFileinfo', strings = { fileinfo } },
-          { hl = mode_hl,                  strings = { search, location } },
-        })
-      end,
-      -- Content for inactive window(s)
-      inactive = nil,
-    },
-
-    -- Whether to use icons by default
-    use_icons = vim.g.have_nerd_font,
-  }
-
-  -- You can configure sections in the statusline by overriding their
-  -- default behavior. For example, here we set the section for
-  -- cursor location to LINE:COLUMN
-  ---@diagnostic disable-next-line: duplicate-set-field
-  statusline.section_location = function() return '%2l:%-2v' end
-
-  -- ... and there is more!
-  --  Check out: https://github.com/nvim-mini/mini.nvim
 end
 
 -- ============================================================

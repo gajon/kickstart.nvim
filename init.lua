@@ -60,7 +60,10 @@ do
   vim.o.updatetime = 250
   vim.o.wrap = false
 
-  -- [[ Cursorline only in Normal mode ]]
+
+  -- AUTO COMMANDS
+  -- See `:help lua-guide-autocommands`
+
   -- Only show cursorline in the current window and in normal mode.
   -- https://github.com/arnvald/viml-to-lua/blob/main/lua/settings.lua
   vim.cmd([[
@@ -73,20 +76,30 @@ do
     augroup END
   ]])
 
-  -- jbuilder syntax highlighting
-  vim.cmd([[
-    autocmd BufNewFile,BufRead *.json.jbuilder set ft=ruby
-  ]])
-
-  -- [[ Restore last cursor position when opening a file ]]
+  -- Restore last cursor position when opening a file
   -- :help restore-cursor
   vim.cmd([[
     autocmd BufRead * autocmd FileType <buffer> ++once
       \ if &ft !~# 'commit\|rebase' && line("'\"") > 1 && line("'\"") <= line("$") | exe 'normal! g`"' | endif
   ]])
 
-  -- [[ Basic Keymaps ]]
-  --  See `:help vim.keymap.set()`
+  -- jbuilder syntax highlighting
+  vim.cmd([[
+    autocmd BufNewFile,BufRead *.json.jbuilder set ft=ruby
+  ]])
+
+  -- c files
+  vim.cmd([[
+    autocmd FileType c,h setlocal sw=4 sts=4 expandtab
+  ]])
+
+  -- Highlight when yanking (copying) text
+  vim.api.nvim_create_autocmd('TextYankPost', {
+    desc = 'Highlight when yanking (copying) text',
+    group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
+    callback = function() vim.hl.on_yank() end,
+  })
+
 
   -- Clear highlights on search when pressing <Esc> in normal mode
   --  See `:help hlsearch`

@@ -12,4 +12,9 @@ require('which-key').setup {
     { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
     { 'gr', group = 'LSP Actions', mode = { 'n' } },
   },
+  -- Let Neovim handle <C-c> mappings directly. which-key interprets the
+  -- second <C-c> in rex-runner's <C-c><C-c> as a keyboard interrupt.
+  filter = function(mapping)
+    return not vim.startswith(mapping.lhs:lower(), "<c-c>")
+  end,
 }

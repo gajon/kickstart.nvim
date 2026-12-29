@@ -72,8 +72,13 @@ do -- tokyonight
   vim.pack.add { 'https://github.com/folke/tokyonight.nvim' }
   ---@diagnostic disable-next-line: missing-fields
   require('tokyonight').setup {
+    style = 'night',
+    transparent = true,
+
     styles = {
-      comments = { italic = true }, -- Enable italics in comments
+      comments = { italic = true },
+      sidebars = 'transparent',
+      floats = 'transparent', -- 'transparent' or 'dark'
     },
   }
   -- Like many other themes, this one has different styles, and you could load
@@ -89,4 +94,4 @@ end
 -- tokyonight-night
 -- tokyonight-storm
 vim.opt.background = 'dark'
-vim.cmd.colorscheme 'tokyonight-moon'
+vim.cmd.colorscheme 'tokyonight-night'

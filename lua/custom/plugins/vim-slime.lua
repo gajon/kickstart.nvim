@@ -1,5 +1,67 @@
--- vim-slime – A vim plugin to give you some slime.
-vim.pack.add { 'https://github.com/jpalardy/vim-slime' }
+-- -- vim-slime – A vim plugin to give you some slime.
+-- vim.pack.add { 'https://github.com/jpalardy/vim-slime' }
 
-vim.g.slime_target = "tmux"
+-- vim.g.slime_target = "tmux"
 
+-- vim.g.slime_target = "herdr"
+-- vim.g.slime_default_config = {
+--   direction = "right", -- right, left, up, or down
+-- }
+-- vim.g.slime_dont_ask_default = 1
+
+-- vim.cmd([[
+-- function! SlimeOverrideValidEnv() abort
+--   return exists('$HERDR_ENV') && $HERDR_ENV ==# '1' && executable('herdr')
+-- endfunction
+-- 
+-- function! SlimeOverrideSend(config, text) abort
+--   let response = system(
+--         \ 'herdr pane neighbor --current --direction ' .
+--         \ shellescape(a:config['direction']))
+-- 
+--   if v:shell_error
+--     echomsg 'vim-slime: could not find Herdr neighbor'
+--     return
+--   endif
+-- 
+--   let data = json_decode(response)
+--   let neighbor = get(get(get(data, 'result', {}), 'neighbor', {}), 'neighbor_pane_id', '')
+-- 
+--   if empty(neighbor)
+--     echomsg 'vim-slime: no neighboring Herdr pane found'
+--     return
+--   endif
+-- 
+--   " Avoid sending vim-slime's trailing newline plus pane run's Enter.
+--   let text = substitute(a:text, '\v(\r\n|\r|\n)$', '', '')
+-- 
+--   if !empty(text)
+--     call jobstart(
+--           \ ['herdr', 'pane', 'run', neighbor, text],
+--           \ {'detach': v:true})
+--   endif
+-- endfunction
+-- 
+-- function! SlimeOverrideConfig() abort
+--   let defaults = get(g:, 'slime_default_config', {})
+--   let existing = get(b:, 'slime_config', defaults)
+--   let current = get(existing, 'direction', 'right')
+-- 
+--   let direction = tolower(trim(input(
+--         \ 'Herdr direction (left/right/up/down): ', current)))
+-- 
+--   if index(['left', 'right', 'up', 'down'], direction) < 0
+--     unlet! b:slime_config
+--     echomsg 'vim-slime: invalid Herdr direction'
+--     return
+--   endif
+-- 
+--   let b:slime_config = {'direction': direction}
+-- endfunction
+-- 
+-- function! SlimeOverrideValidConfig(config, silent) abort
+--   return type(a:config) == v:t_dict
+--         \ && index(['left', 'right', 'up', 'down'],
+--         \           get(a:config, 'direction', '')) >= 0
+-- endfunction
+-- ]])

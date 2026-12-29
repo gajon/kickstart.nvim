@@ -14,6 +14,10 @@
       "src": "https://github.com/saghen/blink.cmp",
       "version": "1.0.0 - 2.0.0"
     },
+    "blood": {
+      "rev": "9626f2a553db190f7fb5bee6fd7f8d636e3e43c6",
+      "src": "https://github.com/anomalyco/blood"
+    },
     "conform.nvim": {
       "rev": "016802de402556da54c36bd7359b441266b01cdd",
       "src": "https://github.com/stevearc/conform.nvim"
